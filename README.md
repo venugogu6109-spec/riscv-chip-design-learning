@@ -976,3 +976,591 @@ I learned how C data types determine the range of values that can be stored, why
 
 
 *Anurag Institute Chip Design Program | RISC-V Learning Portfolio*
+# Day 2 -- SK3: Running a C Program on a RISC-V CPU
+
+## Overview
+
+This session demonstrates the software-to-hardware flow for a RISC-V
+processor. We begin with a C program, implement part of its
+functionality in RISC-V assembly, compile the program with a RISC-V
+cross-compiler, inspect the generated instructions, and then run the
+firmware in a Verilog-based RISC-V CPU simulation.
+
+The main example calculates the sum of integers from 1 to *N*.
+
+> **Learning objective:** Understand how a C program becomes RISC-V
+> machine code, how the program is loaded into memory, and how a RISC-V
+> CPU fetches and executes its instructions.
+
+------------------------------------------------------------------------
+
+## Image 1 -- C source code and RISC-V assembly function
+
+![C source code and assembly
+function](images/01-lab-riscv-cpu-memory-display.webp)
+
+The terminal shows two source files: `1to9_custom.c` and `load.S`.
+
+### C program: `1to9_custom.c`
+
+``` c
+#include <stdio.h>
+
+extern int load(int x, int y);
+
+int main(void) {
+    int result = 0;
+    int count = 9;
+
+    result = load(0x0, count + 1);
+
+    printf("Sum of number from 1 to %d is %d\n",
+           count, result);
+    return 0;
+}
+```
+
+**What each part means**
+
+-   `#include <stdio.h>` makes the `printf()` function available.
+-   `extern int load(int x, int y);` declares a function that is
+    implemented in another source file, `load.S`.
+-   `result` stores the returned sum.
+-   `count = 9` sets the upper number to 9.
+-   `load(0x0, count + 1)` calls the assembly function with arguments 0
+    and 10.
+-   `printf()` prints the result.
+
+The second argument is 10 because the assembly loop uses a strict
+less-than comparison. It adds 1 through 9 and stops when the current
+value reaches 10.
+
+### Assembly program: `load.S`
+
+``` asm
+.section .text
+.global load
+.type load, @function
+
+load:
+    add  a4, a0, zero
+    add  a2, a0, a1
+    add  a3, a0, zero
+
+loop:
+    add  a4, a3, a4
+    addi a3, a3, 1
+    blt  a3, a2, loop
+
+    add  a0, a4, zero
+    ret
+```
+
+**Register usage in this example**
+
+  Register   Role in this function
+  ---------- ------------------------------------------------------------
+  `a0`       First argument initially; return-value register at the end
+  `a1`       Second argument (10)
+  `a2`       Loop limit (10)
+  `a3`       Current number being added
+  `a4`       Running sum
+  `zero`     Constant-zero register
+
+**Instruction explanation**
+
+  -----------------------------------------------------------------------
+  Instruction                         Meaning
+  ----------------------------------- -----------------------------------
+  `add a4, a0, zero`                  Initializes the running sum to 0.
+
+  `add a2, a0, a1`                    Copies the loop limit into `a2`
+                                      (0 + 10).
+
+  `add a3, a0, zero`                  Initializes the current-number
+                                      register to 0.
+
+  `add a4, a3, a4`                    Adds the current number to the
+                                      running sum.
+
+  `addi a3, a3, 1`                    Increments the current number by 1.
+
+  `blt a3, a2, loop`                  Branches to `loop` while `a3` is
+                                      less than `a2`.
+
+  `add a0, a4, zero`                  Places the final sum in `a0`.
+
+  `ret`                               Returns to the C caller.
+  -----------------------------------------------------------------------
+
+The loop progresses as follows:
+
+    Current number   Running sum
+  ---------------- -------------
+                 1             1
+                 2             3
+                 3             6
+                 4            10
+                 5            15
+                 6            21
+                 7            28
+                 8            36
+                 9            45
+
+Therefore, the expected result is:
+
+\[ 1+2+3+`\cdots`{=tex}+9=45 \]
+
+------------------------------------------------------------------------
+
+## Image 2 -- Cross-compiling and running with Spike
+
+![RISC-V GCC compile command and Spike
+output](images/02-riscv-gcc-spike-execution.webp)
+
+The terminal shows the RISC-V compiler command:
+
+``` bash
+riscv64-unknown-elf-gcc -Ofast -mabi=lp64 -march=rv64i \
+    -o 1to9_custom.o 1to9_custom.c load.S
+```
+
+### Understanding the compiler options
+
+  -----------------------------------------------------------------------
+  Option                              Explanation
+  ----------------------------------- -----------------------------------
+  `riscv64-unknown-elf-gcc`           GCC cross-compiler that generates
+                                      code for a RISC-V target.
+
+  `-Ofast`                            Enables aggressive compiler
+                                      optimizations.
+
+  `-mabi=lp64`                        Selects the LP64 application binary
+                                      interface.
+
+  `-march=rv64i`                      Targets the RV64I base integer
+                                      instruction set.
+
+  `-o 1to9_custom.o`                  Names the output file.
+
+  `1to9_custom.c load.S`              Supplies the C and assembly source
+                                      files.
+  -----------------------------------------------------------------------
+
+A **cross-compiler** runs on the host computer but generates
+instructions for a different target architecture. Here, the host is the
+Linux virtual machine and the target is RISC-V.
+
+> Note: The `-o` option only chooses a filename; it does not by itself
+> determine whether the output is a relocatable object or a fully linked
+> executable. The toolchain's linking behavior and inputs determine the
+> file type.
+
+### Running the program in Spike
+
+The screenshot shows:
+
+``` bash
+spike pk 1to9_custom.o
+```
+
+-   `spike` starts the RISC-V ISA simulator.
+-   `pk` is the proxy-kernel environment used for supported RISC-V
+    programs.
+-   The final argument is the program being run.
+
+The observed output is:
+
+``` text
+Sum of number from 1 to 9 is 45
+```
+
+This verifies the program's result in the Spike simulation environment.
+
+### Requesting disassembly
+
+The next command shown is:
+
+``` bash
+riscv64-unknown-elf-objdump -d 1to9_custom.o | less
+```
+
+`objdump -d` disassembles executable sections and displays assembly
+mnemonics. The pipe (`|`) sends the output to `less`, which lets us
+scroll through it. Press `q` to exit `less`.
+
+------------------------------------------------------------------------
+
+## Image 3 -- Inspecting the generated RISC-V instructions
+
+![RISC-V disassembly output](images/03-objdump-disassembly.webp)
+
+This screenshot shows the output produced by `objdump`.
+
+A disassembler presents machine-code instructions in a human-readable
+assembly form. Each displayed line typically contains:
+
+1.  **Address** -- where the instruction is located in the program.
+2.  **Machine-code bytes/word** -- the encoded instruction.
+3.  **Assembly mnemonic and operands** -- the readable instruction.
+
+Examples visible in the screenshot include:
+
+  -----------------------------------------------------------------------
+  Instruction                         General purpose
+  ----------------------------------- -----------------------------------
+  `addi sp, sp, -16`                  Adjusts the stack pointer to
+                                      reserve stack space.
+
+  `li a1, 10`                         Loads the constant 10 into `a1`
+                                      (pseudoinstruction).
+
+  `li a0, 0`                          Loads 0 into `a0`
+                                      (pseudoinstruction).
+
+  `sd ra, 8(sp)`                      Saves the return-address register
+                                      to the stack.
+
+  `jal ra, ...`                       Calls or jumps to a target and
+                                      saves a return address.
+
+  `ld ra, 8(sp)`                      Restores the saved return address.
+
+  `ret`                               Returns to the caller.
+  -----------------------------------------------------------------------
+
+The exact instructions generated by a compiler can vary with compiler
+version, optimization options, ABI, and link settings.
+
+**Why inspect disassembly?**
+
+-   To see how C statements are translated into processor instructions.
+-   To identify function calls, branches, loads, stores, and register
+    operations.
+-   To connect high-level software with the RISC-V instruction set.
+-   To help debug compiler output and low-level program behavior.
+
+------------------------------------------------------------------------
+
+## Image 4 -- Cloning the RISC-V workshop repository
+
+![Cloning the RISC-V workshop collateral
+repository](images/04-workshop-repository-clone.webp)
+
+The terminal shows the repository being downloaded with Git:
+
+``` bash
+git clone https://github.com/kunalg123/riscv_workshop_collaterals.git
+```
+
+Then the user enters the downloaded directory:
+
+``` bash
+cd riscv_workshop_collaterals
+```
+
+And lists its contents:
+
+``` bash
+ls -ltr
+```
+
+### What these commands do
+
+-   `git clone` downloads a copy of a remote Git repository.
+-   `cd` changes the current working directory.
+-   `ls -ltr` lists files in long format, sorted by modification time.
+
+Cloning the workshop repository gives access to the source files,
+simulation scripts, processor RTL, testbench, and supporting files used
+in the lab.
+
+------------------------------------------------------------------------
+
+## Image 5 -- Exploring the lab directory and its files
+
+![RISC-V workshop lab directory
+listing](images/05-lab-files-and-directory-list.webp)
+
+The terminal enters the `labs` folder and lists its contents:
+
+``` bash
+cd labs
+ls -ltr
+```
+
+The screenshot includes files such as:
+
+  -----------------------------------------------------------------------
+  File                                Purpose
+  ----------------------------------- -----------------------------------
+  `picorv32.v`                        Verilog RTL implementation of the
+                                      PicoRV32 processor.
+
+  `testbench.v`                       Testbench used to drive and observe
+                                      the processor simulation.
+
+  `syscalls.c`                        Supporting system-call code used by
+                                      the lab software environment.
+
+  `start.S`                           Startup assembly code.
+
+  `start.ld`                          Linker script for startup code.
+
+  `riscv.ld`                          Linker script describing memory
+                                      layout and placement of program
+                                      sections.
+
+  `rv32im.sh`                         Shell script used in the RV32
+                                      simulation flow.
+
+  `load.S`                            Assembly implementation of the sum
+                                      function.
+
+  `1to9_custom.c`                     C program used for the sum
+                                      experiment.
+
+  `hex8tohex32.py`                    Python utility for converting
+                                      hexadecimal data formats.
+
+  `firmware.elf`                      ELF firmware executable generated
+                                      by the build flow.
+
+  `firmware.hex`                      Hexadecimal firmware image used by
+                                      the simulation flow.
+
+  `firmware32.hex`                    32-bit-word-oriented hexadecimal
+                                      firmware image.
+  -----------------------------------------------------------------------
+
+The exact files produced depend on the commands and build scripts that
+have been run.
+
+### Important distinction
+
+-   **RTL source (`.v`)** describes the processor hardware.
+-   **C and assembly source (`.c`, `.S`)** describe software executed by
+    the processor.
+-   **Linker scripts (`.ld`)** define how program sections are placed in
+    memory.
+-   **Firmware images (`.elf`, `.hex`)** are generated outputs used by
+    software tools or the hardware testbench.
+
+------------------------------------------------------------------------
+
+## Image 6 -- Running the Verilog CPU simulation
+
+![Editing lab files and running the RISC-V simulation
+script](images/06-verilog-cpu-simulation-output.webp)
+
+The screenshot shows the trainer opening several files:
+
+``` bash
+vim picorv32.v
+vim testbench.v
+vim rv32im.sh
+```
+
+`vim` is a terminal text editor. These commands open the processor RTL,
+testbench, and simulation script for inspection or editing.
+
+The script is then made executable:
+
+``` bash
+chmod 777 rv32im.sh
+```
+
+And run:
+
+``` bash
+./rv32im.sh
+```
+
+### Understanding the output
+
+The screenshot shows two test results:
+
+``` text
+Sum of number from 1 to 2 is 3
+TRAP
+```
+
+After the C program is changed and the simulation is run again:
+
+``` text
+Sum of number from 1 to 3 is 6
+TRAP
+```
+
+The arithmetic results are correct:
+
+\[ 1+2=3 \]
+
+\[ 1+2+3=6 \]
+
+This shows that the simulated processor executed the program and
+produced the expected sums.
+
+**What does `TRAP` mean?**
+
+A trap is a processor control event caused by an exception, interrupt,
+or environment-defined termination mechanism. In this lab, it appears
+after the result is printed. Its exact meaning depends on the startup
+code, system-call implementation, and testbench. Do not assume that
+every `TRAP` means the simulation failed; inspect the testbench and trap
+handler to determine whether it represents expected program termination.
+
+**Good lab practice:** The screenshot uses `chmod 777`, which grants
+read, write, and execute permissions to everyone. For a personal script,
+a narrower command is usually preferable:
+
+``` bash
+chmod +x rv32im.sh
+```
+
+------------------------------------------------------------------------
+
+## Image 7 -- Overall architecture: C program, memory, RISC-V CPU, and display
+
+![Lab architecture showing memory, RISC-V CPU, and
+display](images/07-riscv-cpu-lab-architecture.webp)
+
+The slide presents the main hardware/software interaction in the lab.
+
+### 1. Memory
+
+Memory contains the program in a machine-readable format. The slide
+describes a hexadecimal file. A hexadecimal file is a text
+representation of encoded machine instructions and possibly data; it is
+not the original C source code.
+
+### 2. RISC-V CPU written in Verilog
+
+The CPU is described using Verilog RTL. It fetches instructions from
+memory, decodes them, and performs the required operations.
+
+At a high level, the processor follows the instruction cycle:
+
+1.  **Fetch** -- obtain the next instruction from memory.
+2.  **Decode** -- determine which operation and operands are required.
+3.  **Execute** -- perform the operation, such as addition or branching.
+4.  **Write back** -- store the result in a register or memory when
+    required.
+
+### 3. Display or output
+
+The result of the program is made visible through the lab's output
+mechanism. In the software simulation screenshot, the sum is printed in
+the terminal. A hardware implementation may use a display or another
+output interface, depending on how the CPU system is connected.
+
+### Complete flow
+
+``` text
+C source code + RISC-V assembly
+              |
+              v
+       RISC-V cross-compiler
+              |
+              v
+       Executable / firmware
+              |
+              v
+       Hexadecimal memory image
+              |
+              v
+       Memory in the Verilog testbench
+              |
+              v
+       RISC-V CPU (Verilog RTL)
+              |
+              v
+       Execute instructions
+              |
+              v
+       Result / output
+```
+
+The key idea is that the processor does not execute C statements
+directly. The compiler translates the program into instructions
+supported by the target RISC-V ISA.
+
+------------------------------------------------------------------------
+
+## Spike simulation versus Verilog CPU simulation
+
+  -----------------------------------------------------------------------
+  Spike                               Verilog CPU simulation
+  ----------------------------------- -----------------------------------
+  Software-based RISC-V ISA           Simulation of a hardware processor
+  simulator.                          model written in Verilog.
+
+  Useful for checking software        Useful for checking the RTL
+  behavior against the ISA.           processor's behavior.
+
+  Runs a RISC-V program in a          Loads firmware into the simulated
+  simulator environment.              processor system.
+
+  Example: `spike pk program`         Example: `./rv32im.sh` in this
+                                      workshop flow.
+  -----------------------------------------------------------------------
+
+Both are useful, but they answer different questions: Spike checks
+program execution in an ISA simulator, while RTL simulation checks the
+behavior of a particular hardware implementation.
+
+------------------------------------------------------------------------
+
+## Key learning outcomes
+
+By completing this session, I learned:
+
+-   How C and assembly source files can be combined in one RISC-V
+    program.
+-   How function arguments and return values are passed using RISC-V
+    registers.
+-   How a RISC-V cross-compiler generates target-specific code.
+-   How to execute a RISC-V program using Spike.
+-   How to inspect machine instructions using `objdump`.
+-   How to explore a processor workshop repository and identify
+    important lab files.
+-   The roles of PicoRV32 RTL, a testbench, linker scripts, and firmware
+    images.
+-   How a Verilog-based CPU simulation executes a firmware program.
+-   The difference between an ISA simulator and an RTL processor
+    simulation.
+-   How software, memory, processor RTL, and output are connected in a
+    basic RISC-V system.
+
+## Quick revision questions
+
+1.  Why do we use a RISC-V cross-compiler instead of the host computer's
+    native compiler?
+2.  What is the purpose of the `extern` declaration in the C program?
+3.  Why does the C program pass `count + 1` to the assembly function?
+4.  What is the purpose of the `a0` register in the RISC-V calling
+    convention?
+5.  What does `blt` do?
+6.  What information does `objdump -d` display?
+7.  What is the role of `picorv32.v`?
+8.  Why does the testbench need a firmware image?
+9.  What is the difference between Spike and Verilog CPU simulation?
+10. What does a processor trap represent, and where would you
+    investigate its meaning?
+
+## Conclusion
+
+This lab demonstrates the complete path from a C program to execution on
+a RISC-V processor model. The program is compiled for RISC-V, checked
+using Spike, inspected through disassembly, and then used in a
+Verilog-based CPU simulation. Understanding this flow is an important
+foundation for computer architecture, embedded systems, RTL design, and
+hardware/software co-design.
+
+------------------------------------------------------------------------
+
+**Training notes:** Day 2 -- SK3\
+**Topic:** Lab to Run a C Program on a RISC-V CPU\
+**Repository folder suggestion:** `Day-02/`
+
