@@ -9,7 +9,9 @@ The repository combines day-wise workshop notes with practical lab work, termina
 | Day | Topic | Coverage | Documentation |
 |---|---|---|---|
 | Day 1 | Introduction to RISC-V ISA and fundamentals | ISA basics, application-to-hardware flow, C program execution, GCC compilation, disassembly, Spike simulation, integer representation | [Open Day 1 README](https://github.com/venugogu6109-spec/riscv-chip-design-learning/blob/main/Module%201/Day-01-Introduction-to-RISC-V-ISA/README.md) |
-| Day 2 | ABI and Basic Verification | ABI fundamentals, function-call conventions, register usage, and introductory verification concepts |[[ [Open Day 2 README](https://github.com/venugogu6109-spec/riscv-chip-design-learning/blob/main/Module%202/Day-02-ABI-and-Basic-Verification/README.md)](https://github.com/venugogu6109-spec/riscv-chip-design-learning/blob/main/Module%202/Day-02-ABI-and-Basic-Verification/README.md)](https://github.com/venugogu6109-spec/riscv-chip-design-learning/blob/main/Module%202/Day-02-ABI-and-Basic-Verification/README.md) |
+| Day 2 | ABI and Basic Verification | ABI fundamentals, function-call conventions, register usage, and introductory verification concepts 
+| Day 2 | ABI and Basic Verification | ABI fundamentals, function-call conventions, register usage, and introductory verification concepts | [Open Day 2 README](./Module%202/Day-02-ABI-and-Basic-Verification/README.md) |
+(https://github.com/venugogu6109-spec/riscv-chip-design-learning/blob/main/Module%202/Day-02-ABI-and-Basic-Verification/README.md)](https://github.com/venugogu6109-spec/riscv-chip-design-learning/blob/main/Module%202/Day-02-ABI-and-Basic-Verification/README.md) |
 
 ## Repository structure
 
