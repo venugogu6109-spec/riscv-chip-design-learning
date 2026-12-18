@@ -30,7 +30,7 @@ riscv-chip-design-learning/
 ## Quick Access
 
 - [Day 1 – Introduction to RISC-V ISA](./Module%201/Day-01-Introduction-to-RISC-V-ISA/README.md)
-- [Day 2 – ABI and Basic Verification](./Module%202/Day-02-ABI-and-Basic-Verification/README.md)
+- [Day 2 – ABI and Basic Verification](./Module%20%20%202/README.md)
 ## Main tools and technologies
 
 - RISC-V GNU Compiler Toolchain
