@@ -152,19 +152,19 @@ The design is simulated in the Makerchip environment. The RTL source, stage expl
 
 ### Stage 1 – Multiplication
 - [Open Stage 1 Folder](Stage-1-Multiplication/)
-- [Open Stage 1 README](Stage-1-Multiplication/README.md)
+
 - [View Stage 1 Screenshot](Stage-1-Multiplication/stage1.png)
 
 
 ### Stage 2 – Addition
 - [Open Stage 2 Folder](Stage-2-Addition/)
-- [Open Stage 2 README](Stage-2-Addition/README.md)
+
 - [View Stage 2 Screenshot](Stage-2-Addition/stage2.png)
-- [View Stage 2 Waveform](Stage-2-Addition/stage2-waveform.png)
+
 
 ### Simulation
 - [Open Simulation Folder](Simulation/)
-- [Open Simulation README](Simulation/README.md)
+
 - [View Simulation Waveform](Simulation/waveform.png)
 
 ### Documentation
