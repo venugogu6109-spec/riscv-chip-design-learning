@@ -147,8 +147,7 @@ The design is simulated in the Makerchip environment. The RTL source, stage expl
 
 ### RTL Implementation
 - [Open RTL Folder](RTL/)
-- [Open RTL README](RTL/README.md)
-- [Open TL-Verilog Source Code](RTL/assignment2.tlv)
+
 
 
 ### Stage 1 – Multiplication
