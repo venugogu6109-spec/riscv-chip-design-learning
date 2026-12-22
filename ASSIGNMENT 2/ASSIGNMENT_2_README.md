@@ -149,13 +149,13 @@ The design is simulated in the Makerchip environment. The RTL source, stage expl
 - [Open RTL Folder](RTL/)
 - [Open RTL README](RTL/README.md)
 - [Open TL-Verilog Source Code](RTL/assignment2.tlv)
-- [View RTL Code Screenshot](RTL/rtl-code.png)
+
 
 ### Stage 1 – Multiplication
 - [Open Stage 1 Folder](Stage-1-Multiplication/)
 - [Open Stage 1 README](Stage-1-Multiplication/README.md)
 - [View Stage 1 Screenshot](Stage-1-Multiplication/stage1.png)
-- [View Stage 1 Waveform](Stage-1-Multiplication/stage1-waveform.png)
+
 
 ### Stage 2 – Addition
 - [Open Stage 2 Folder](Stage-2-Addition/)
