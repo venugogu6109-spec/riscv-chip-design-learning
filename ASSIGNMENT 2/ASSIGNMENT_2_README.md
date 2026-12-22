@@ -129,6 +129,39 @@ The two pipeline stages are:
 2. Addition: Adds C to the multiplication result.
 
 The simulation is performed using the Makerchip environment, which generates and simulates the hardware design.
+9. Project Files and Direct Links
+
+RTL Implementation
+
+RTL README
+
+TL-Verilog Source Code
+
+RTL Code Screenshot
+
+Stage 1 – Multiplication
+
+Stage 1 README
+
+Stage 1 Screenshot
+
+Stage 2 – Addition
+
+Stage 2 README
+
+Stage 2 Screenshot
+
+Simulation
+
+Simulation README
+
+Simulation Waveform
+
+Documentation
+
+Manual Calculation
+
+Cycle-by-Cycle Analysis
 
 ## 9. Folder Structure
 
