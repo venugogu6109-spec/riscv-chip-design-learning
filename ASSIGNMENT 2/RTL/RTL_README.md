@@ -182,7 +182,7 @@ The following image shows my TL-Verilog implementation in Makerchip.
 Add your screenshot to this folder and use:
 
 ```markdown
-![TL-Verilog RTL Source Code](rtl-code.png)
+ASSIGNMENT 2/RTL/rtl-code.png
 ```
 
 ## 9. Expected Output Summary
