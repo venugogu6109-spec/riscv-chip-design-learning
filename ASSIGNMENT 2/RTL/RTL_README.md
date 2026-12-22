@@ -55,7 +55,7 @@ Y = (50 \times 4) + 6
 Y = 200 + 6 = 206
 \]
 
-**Expected Output: 206 (Decimal) = 16'h00CE**
+**Expected Output: 206 (Decimal) = `16'h00CE`**
 
 ## 5. Pipeline Architecture
 
@@ -87,7 +87,7 @@ Expected valid pattern:
 1, 0, 1, 0, 1, 0, ...
 ```
 
-The RTL uses the reset signal and cycle-counter bit to generate the valid input.
+The RTL uses the reset signal and cycle-counter bit to generate the valid input. The exact phase and cycle alignment should be confirmed from the Makerchip waveform.
 
 ## 7. Source Code Explanation
 
@@ -175,15 +175,11 @@ Sets the simulation pass indicator after the cycle counter exceeds 40. This cond
 
 ## 8. Makerchip RTL Screenshot
 
-The following image shows my TL-Verilog implementation in Makerchip.
+The image below is the Makerchip TL-Verilog implementation screenshot. Keep the image in this folder with the exact filename `rtl-code.png`.
 
-**Image file:** `rtl-code.png`
+![Makerchip TL-Verilog RTL source code](rtl-code.png)
 
-Add your screenshot to this folder and use:
-
-```markdown
-ASSIGNMENT 2/RTL/rtl-code.png
-```
+**Image path:** `ASSIGNMENT 2/RTL/rtl-code.png`
 
 ## 9. Expected Output Summary
 
@@ -194,14 +190,13 @@ ASSIGNMENT 2/RTL/rtl-code.png
 | C | 6 |
 | Product | 200 |
 | Result | **206** |
-| Product (Hex) | 00C8 |
-| Result (Hex) | 00CE |
+| Product (Hex) | `00C8` |
+| Result (Hex) | `00CE` |
 
 ## 10. Folder Structure
 
 ```text
 RTL/
-│
 ├── README.md
 ├── assignment2.tlv
 └── rtl-code.png
